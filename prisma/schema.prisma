@@ -1,0 +1,38 @@
+// Stage 1 Database Schema Blueprint (Cloud PostgreSQL Persistence scheduled for Stage 2)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id @default(uuid())
+  email             String             @unique
+  name              String?
+  createdAt         DateTime           @default(now())
+  mindMaps          MindMap[]
+  accessibilityPref AccessibilityPref?
+}
+
+model MindMap {
+  id               String   @id @default(uuid())
+  title            String
+  userId           String
+  graphJson        Json
+  compressionRatio Float
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AccessibilityPref {
+  id           String  @id @default(uuid())
+  userId       String  @unique
+  dyslexicFont Boolean @default(true)
+  themeMode    String  @default("cream") // cream | slate | mint
+  fontSize     Int     @default(16)
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
